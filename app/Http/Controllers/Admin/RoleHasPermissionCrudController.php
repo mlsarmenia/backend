@@ -26,6 +26,7 @@ class RoleHasPermissionCrudController extends CrudController
      */
     public function setup()
     {
+        abort_unless(backpack_user()?->organization_id === null && backpack_user()?->can('Edit User'), 403);
         CRUD::setModel(\App\Models\RoleHasPermission::class);
         CRUD::setRoute(config('backpack.base.route_prefix') . '/role-has-permission');
         CRUD::setEntityNameStrings('role has permission', 'role has permissions');

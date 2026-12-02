@@ -9,6 +9,7 @@ namespace App\Models;
 use Backpack\CRUD\app\Models\Traits\CrudTrait;
 use App\Traits\Models\HasFilePath;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 
@@ -59,6 +60,44 @@ class RealtorUser extends Model
 {
     use CrudTrait;
     use HasFilePath;
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope('organization', function (Builder $query) {
+            if (($organizationId = backpack_user()?->organization_id) !== null) {
+                $query->forOrganization((int) $organizationId);
+            }
+        });
+
+        static::creating(function (RealtorUser $professional) {
+            if (backpack_user()?->organization_id !== null) {
+                $professional->created_by = backpack_user()->id;
+            }
+        });
+
+        static::updating(function (RealtorUser $professional) {
+            if (backpack_user()?->organization_id !== null && $professional->isDirty('created_by')) {
+                $professional->created_by = $professional->getOriginal('created_by');
+            }
+        });
+    }
+
+    public function scopeForOrganization(Builder $query, int $organizationId): Builder
+    {
+        return $query->where(function (Builder $query) use ($organizationId) {
+            $query->whereHas('user', fn (Builder $user) => $user->where('organization_id', $organizationId))
+                ->orWhere(function (Builder $unlinked) use ($organizationId) {
+                    $unlinked->whereDoesntHave('user')
+                        ->whereHas('createdBy', fn (Builder $user) => $user->where('organization_id', $organizationId));
+                });
+        });
+    }
+
+    public function belongsToOrganization(int $organizationId): bool
+    {
+        return static::withoutGlobalScope('organization')->whereKey($this->getKey())
+            ->forOrganization($organizationId)->exists();
+    }
 
 	protected $table = 'realtor_user';
 
@@ -188,6 +227,11 @@ class RealtorUser extends Model
     public function user()
     {
         return $this->hasOne(User::class);
+    }
+
+    public function createdBy()
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 
 

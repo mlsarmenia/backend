@@ -26,6 +26,7 @@ class ModelHasPermissionCrudController extends CrudController
      */
     public function setup()
     {
+        abort_unless(backpack_user()?->organization_id === null && backpack_user()?->can('Edit User'), 403);
         CRUD::setModel(\App\Models\ModelHasPermission::class);
         CRUD::setRoute(config('backpack.base.route_prefix') . '/model-has-permission');
         CRUD::setEntityNameStrings('model has permission', 'model has permissions');

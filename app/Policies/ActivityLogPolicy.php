@@ -11,6 +11,6 @@ class ActivityLogPolicy
      */
     public function view(User $user): bool
     {
-        return $user->can('View Activity');
+        return $user->organization_id === null && $user->can('View Activity');
     }
 }

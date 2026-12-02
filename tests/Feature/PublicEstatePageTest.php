@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enum\EstateMarketType;
+use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -81,6 +82,11 @@ class PublicEstatePageTest extends TestCase
         Schema::create('c_currency', function (Blueprint $table) {
             $table->integer('id')->primary();
             $table->string('name_arm')->nullable();
+        });
+
+        Schema::create('users', function (Blueprint $table) {
+            $table->integer('id')->primary();
+            $table->integer('organization_id')->nullable();
         });
     }
 
@@ -229,5 +235,20 @@ class PublicEstatePageTest extends TestCase
         ]);
 
         $this->get('/estates/302')->assertNotFound();
+    }
+
+    public function test_published_share_page_stays_available_to_a_user_from_another_company(): void
+    {
+        DB::table('users')->insert(['id' => 10, 'organization_id' => 10]);
+        DB::table('estate')->insert([
+            'id' => 305,
+            'market_type' => EstateMarketType::SECONDARY->value,
+            'estate_status_id' => 1,
+            'is_published' => true,
+        ]);
+
+        $this->actingAs(User::findOrFail(10));
+
+        $this->get('/estates/305')->assertOk();
     }
 }

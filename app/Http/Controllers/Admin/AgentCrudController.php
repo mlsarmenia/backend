@@ -23,8 +23,7 @@ class AgentCrudController extends CrudController
 {
     use \Backpack\CRUD\app\Http\Controllers\Operations\ListOperation;
     use \Backpack\CRUD\app\Http\Controllers\Operations\CreateOperation;
-    use \Backpack\CRUD\app\Http\Controllers\Operations\UpdateOperation;
-    use \Backpack\CRUD\app\Http\Controllers\Operations\DeleteOperation;
+    use Traits\AuthorizesCrudRecordWrites;
     use \Backpack\CRUD\app\Http\Controllers\Operations\ShowOperation;
     use InlineCreateOperation;
     use AuthorizesRequests;
@@ -130,10 +129,6 @@ class AgentCrudController extends CrudController
      */
     protected function setupUpdateOperation()
     {
-        if (Gate::allows('update', $this->crud->getCurrentEntry())) {
-            $this->crud->allowAccess('update');
-        }
-
         $this->setupCreateOperation();
     }
 }

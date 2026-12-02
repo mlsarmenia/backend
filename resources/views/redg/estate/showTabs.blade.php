@@ -198,10 +198,7 @@
                 <p class="text-sm ">{{ isset($estate->agent->contact) ? $estate->agent->contact->phone_mobile_1 : '' }}</p>
 
             </div>
-            @else
-                @php
-                $redAgent = \App\Models\RealtorUser::find(217);
-                @endphp
+            @elseif($redAgent = \App\Models\RealtorUser::find(217))
                 <div class="col-md-2 pt-16 pl-16 text-center  border-l border-solid">
                     <h3 class="mb-4">Գործակալ</h3>
                     @if(isset( $redAgent->average_rating))

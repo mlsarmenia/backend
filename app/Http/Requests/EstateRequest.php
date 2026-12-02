@@ -4,12 +4,14 @@ namespace App\Http\Requests;
 
 use App\Enum\ContractType;
 use App\Http\Requests\Concerns\ValidatesEstateNumericFields;
+use App\Http\Requests\Concerns\ValidatesEstateOrganization;
 use App\Http\Requests\Concerns\ValidatesEstatePhotos;
 use Illuminate\Foundation\Http\FormRequest;
 
 class EstateRequest extends FormRequest
 {
     use ValidatesEstateNumericFields;
+    use ValidatesEstateOrganization;
     use ValidatesEstatePhotos;
 
     private const REQUIRED_APARTMENT_BUILDING_FIELDS = [

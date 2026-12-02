@@ -114,17 +114,18 @@ trait AddEstateFetchMethods
     public function fetchPropertyAgent()
     {
         return $this->fetch([
-            'model' => Contact::class,
+            'model' => RealtorUser::class,
             'searchable_attributes' => [],
             'paginate' => 30, // items to show per page
             'searchOperator' => 'LIKE',
             'query' => function ($model) {
-                $search = request()->input('q') ?? false;
-                if ($search) {
-                    return $model->where('contact_type_id', '=', 3)->whereRaw('CONCAT_WS(" ", `name_arm`, `last_name_arm`) LIKE ?', ['%' . $search . '%']);
-                } else {
-                    return $model->where('contact_type_id', '=', 3);
-                }
+                return $model->with('contact')->whereHas('contact', function (Builder $query) {
+                    $query->where('contact_type_id', 3);
+
+                    if ($search = request()->input('q')) {
+                        $query->whereRaw('CONCAT_WS(" ", `name_arm`, `last_name_arm`) LIKE ?', ['%' . $search . '%']);
+                    }
+                });
             }
         ]);
     }

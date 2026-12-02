@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Operations;
 
 use Backpack\CRUD\app\Library\CrudPanel\CrudPanelFacade as CRUD;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
@@ -51,6 +52,7 @@ trait DownloadEstateImagesOperation
     public function downloadEstateImages()
     {
         $estate = $this->crud->getCurrentEntry();
+        Gate::authorize('view', $estate);
         $directory = $estate->id;
         // Create a temporary directory to store downloaded files
         $tempDir = storage_path('temp');
