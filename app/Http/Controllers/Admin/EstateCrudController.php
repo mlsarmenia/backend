@@ -29,6 +29,7 @@ use Backpack\CRUD\app\Library\Widget;
 use Backpack\Pro\Http\Controllers\Operations\FetchOperation;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Class EstateCrudController
@@ -39,8 +40,8 @@ class EstateCrudController extends CrudController
 {
     use \Backpack\CRUD\app\Http\Controllers\Operations\ListOperation;
     use \Backpack\CRUD\app\Http\Controllers\Operations\CreateOperation;
-    use Traits\AuthorizesCrudRecordWrites;
-    use Traits\SetsEstateCrudPermissions;
+    use \Backpack\CRUD\app\Http\Controllers\Operations\UpdateOperation;
+    use \Backpack\CRUD\app\Http\Controllers\Operations\DeleteOperation;
     use \Backpack\CRUD\app\Http\Controllers\Operations\ShowOperation;
     use \Backpack\CRUD\app\Http\Controllers\Operations\InlineCreateOperation;
     use RedDropZoneOperation;
@@ -72,7 +73,7 @@ class EstateCrudController extends CrudController
         CRUD::setModel(Estate::class);
         CRUD::setRoute(config('backpack.base.route_prefix') . '/estate');
         CRUD::setEntityNameStrings('estate', 'Բնակարան');
-        $this->setEstateCrudPermissions();
+        $this->setPermissions();
         $this->crud->replaceSaveActions([
             'name' => 'save_and_list',
             'redirect' => function($crud, $request, $itemId) {
@@ -81,12 +82,21 @@ class EstateCrudController extends CrudController
         ]);
     }
 
-    protected function setupShowOperation()
+    private function setPermissions(): void
     {
-        if ($this->setupBrokerCatalogPreview()) {
-            return;
+        $this->crud->denyAccess(['list', 'show', 'create', 'update']);
+
+        if (Gate::allows('view', Estate::class)) {
+            $this->crud->allowAccess(['show', 'list']);
         }
 
+        if (Gate::allows('create', Estate::class)) {
+            $this->crud->allowAccess('create');
+        }
+    }
+
+    protected function setupShowOperation()
+    {
         CRUD::setShowView('redg.estate.showTabs');
         $this->crud->addButton('line', 'download_estate_images', 'view', 'crud::buttons.download', 'end');
         Widget::add()->type('script')
@@ -215,6 +225,10 @@ class EstateCrudController extends CrudController
 
     protected function setupUpdateOperation()
     {
+        if (Gate::allows('update', $this->crud->getCurrentEntry())) {
+            $this->crud->allowAccess('update');
+        }
+
         CRUD::setValidation(EstateRequest::class);
         $this->setupCreateOperation();
         $estate = $this->crud->getCurrentEntry();
@@ -249,7 +263,6 @@ class EstateCrudController extends CrudController
     public function publishEstateDocument($id)
     {
         $estateDocument = EstateDocument::findOrFail($id);
-        $this->authorize('update', Estate::findOrFail($estateDocument->estate_id));
         $estateDocument->is_public = 1;
         return $estateDocument->save();
     }
@@ -257,7 +270,6 @@ class EstateCrudController extends CrudController
     public function unpublishEstateDocument($id)
     {
         $estateDocument = EstateDocument::findOrFail($id);
-        $this->authorize('update', Estate::findOrFail($estateDocument->estate_id));
         $estateDocument->is_public = 0;
         return $estateDocument->save();
     }
@@ -266,7 +278,6 @@ class EstateCrudController extends CrudController
     {
         $estateDocument = EstateDocument::findOrFail($id);
         $estate = Estate::findOrFail($estateDocument->estate_id);
-        $this->authorize('update', $estate);
 
         $estate->main_image_file_name = $estateDocument->path;
         $estate->main_image_file_path = $estate->id.'/'.$estateDocument->path;
@@ -278,7 +289,6 @@ class EstateCrudController extends CrudController
     public function deleteEstateDocuments($id)
     {
         $estate = Estate::findOrFail($id);
-        $this->authorize('update', $estate);
         $estate->temporary_photos = null;
         $estate->save();
         $estateDocumentIds = EstateDocument::where('estate_id', $id)->pluck('id')->toArray();

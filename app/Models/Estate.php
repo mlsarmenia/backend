@@ -639,37 +639,6 @@ class Estate extends Model
     {
         static::addGlobalScope(new EstateScope());
         static::addGlobalScope(new SecondaryMarketScope());
-
-        static::creating(function (Estate $estate) {
-            $user = backpack_user();
-            if ($user && ($user->organization_id !== null || $estate->created_by === null)) {
-                $estate->created_by = $user->id;
-            }
-        });
-
-        static::updating(function (Estate $estate) {
-            if (backpack_user()?->organization_id !== null && $estate->isDirty('created_by')) {
-                $estate->created_by = $estate->getOriginal('created_by');
-            }
-        });
-    }
-
-    public function scopeForOrganization(Builder $query, int $organizationId): Builder
-    {
-        return $query->where(function (Builder $query) use ($organizationId) {
-            $query->whereHas('agent', fn (Builder $agent) => $agent->withoutGlobalScope('organization')
-                ->forOrganization($organizationId))
-                ->orWhere(function (Builder $unassigned) use ($organizationId) {
-                    $unassigned->whereNull('agent_id')
-                        ->whereHas('createdBy', fn (Builder $user) => $user->where('organization_id', $organizationId));
-                });
-        });
-    }
-
-    public function belongsToOrganization(int $organizationId): bool
-    {
-        return static::withoutGlobalScope(EstateScope::class)->whereKey($this->getKey())
-            ->forOrganization($organizationId)->exists();
     }
 
     public function scopePriceFrom(Builder $query, $price): Builder
@@ -995,12 +964,6 @@ class Estate extends Model
         return $this->hasMany(EstateDocument::class)->orderBy('position');
     }
 
-    public function brokerCatalogPhoto()
-    {
-        return $this->hasOne(EstateDocument::class)
-            ->ofMany(['id' => 'min'], fn (Builder $query) => $query->where('is_public', true));
-    }
-
 
     public function entrance_door_position()
     {
@@ -1015,11 +978,6 @@ class Estate extends Model
     public function agent()
     {
         return $this->belongsTo(RealtorUser::class, 'agent_id');
-    }
-
-    public function createdBy()
-    {
-        return $this->belongsTo(User::class, 'created_by');
     }
 
     public function buyer()

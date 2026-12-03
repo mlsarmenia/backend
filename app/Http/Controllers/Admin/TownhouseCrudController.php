@@ -30,10 +30,10 @@ class TownhouseCrudController extends CrudController
 {
     use \Backpack\CRUD\app\Http\Controllers\Operations\ListOperation;
     use \Backpack\CRUD\app\Http\Controllers\Operations\CreateOperation;
-    use Traits\AuthorizesCrudRecordWrites;
-    use Traits\SetsEstateCrudPermissions;
+    use \Backpack\CRUD\app\Http\Controllers\Operations\UpdateOperation;
+    use \Backpack\CRUD\app\Http\Controllers\Operations\DeleteOperation;
     use \Backpack\CRUD\app\Http\Controllers\Operations\ShowOperation;
-    use \Backpack\CRUD\app\Http\Controllers\Operations\CloneOperation { clone as private cloneCrudEntry; }
+    use \Backpack\CRUD\app\Http\Controllers\Operations\CloneOperation;
     use RedDropZoneOperation;
     use FetchOperation;
     use AuthorizesRequests;
@@ -50,26 +50,14 @@ class TownhouseCrudController extends CrudController
     public function setup()
     {
         CRUD::setModel(Estate::class);
-        CRUD::setRoute(config('backpack.base.route_prefix') . '/townhouse');
+        CRUD::setRoute(config('backpack.base.route_prefix') . '/house');
 //        CRUD::setEntityNameStrings('գույք', 'Անշարժ գույք');
         CRUD::setEntityNameStrings('estate', 'Անշարժ գույք');
-        $this->setEstateCrudPermissions();
-    }
-
-    public function clone($id)
-    {
-        $this->authorize('view', Estate::findOrFail($id));
-        $this->authorize('create', Estate::class);
-
-        return $this->cloneCrudEntry($id);
     }
 
     protected function setupShowOperation()
     {
-        if ($this->setupBrokerCatalogPreview()) {
-            return;
-        }
-
+        $this->authorize('create', Estate::class);
         CRUD::setShowView('redg.estate.show');
         Widget::add()->type('script')
             ->content('https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.js')

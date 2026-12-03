@@ -19,9 +19,7 @@ class EstateScope implements Scope
     {
         $user = backpack_user();
 
-        if ($user?->organization_id !== null) {
-            $builder->forOrganization((int) $user->organization_id);
-        } elseif (!$user) {
+        if(!$user) {
 //            $builder->where('main_image_file_path', 'IS NOT', NULL)->where('main_image_file_path_thumb', 'IS NOT', NULL);
             $builder->whereIn('estate_status_id', [2,3,4]);
         }

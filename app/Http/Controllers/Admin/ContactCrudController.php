@@ -24,7 +24,8 @@ class ContactCrudController extends CrudController
 {
     use \Backpack\CRUD\app\Http\Controllers\Operations\ListOperation;
     use \Backpack\CRUD\app\Http\Controllers\Operations\CreateOperation;
-    use Traits\AuthorizesCrudRecordWrites;
+    use \Backpack\CRUD\app\Http\Controllers\Operations\UpdateOperation;
+    use \Backpack\CRUD\app\Http\Controllers\Operations\DeleteOperation;
     use \Backpack\CRUD\app\Http\Controllers\Operations\ShowOperation;
     use \Backpack\CRUD\app\Http\Controllers\Operations\InlineCreateOperation;
     use EntryActivityOperation;
@@ -47,15 +48,23 @@ class ContactCrudController extends CrudController
         /** @var User $user */
         $user = Auth::user();
 
-        if ($user->organization_id !== null && !Gate::allows('viewFromOrganization', Contact::class)) {
-            $this->crud->addBaseClause('where', function ($query) use ($user) {
-                $query->where('created_by', $user->id);
-                if ($user->realtor_user_id !== null) {
-                    $query->orWhereHas('estates', function ($estates) use ($user) {
-                        $estates->where('agent_id', $user->realtor_user_id);
+        if (!Gate::allows('viewAll', Contact::class)) {
+            if (Gate::allows('viewFromOrganization', Contact::class)) {
+                $this->crud->query
+                    ->whereHas('createdBy', function ($query) use ($user) {
+                        $query->where('organization_id', $user->organization_id);
+                    })->orWhereHas('estates.agent.user', function ($query) use ($user) {
+                        $query->where('organization_id', $user->organization_id);
+                    })->orWhereHas('buyerEstates.agent.user', function ($query) use ($user) {
+                        $query->where('organization_id', $user->organization_id);
                     });
-                }
-            });
+            } elseif (Gate::allows('viewOwn', Contact::class)) {
+                $this->crud->query
+                    ->where('created_by', $user->id)
+                    ->orWhereHas('estates', function ($query) use ($user) {
+                        $query->where('agent_id', $user->realtor_user_id);
+                    });
+            }
         }
     }
 

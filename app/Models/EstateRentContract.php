@@ -84,7 +84,7 @@ class EstateRentContract extends Model
     public function getRenterFullNameAttribute()
     {
         if(!empty($this->renter_id)) {
-            return $this->renter?->full_name;
+            return $this->renter->full_name;
         }
 
         return null;
@@ -93,7 +93,7 @@ class EstateRentContract extends Model
     public function getAgentFullNameAttribute()
     {
         if(!empty($this->agent_id)) {
-            return $this->agent?->contactFullName;
+            return $this->agent->contactFullName;
         }
 
         return null;

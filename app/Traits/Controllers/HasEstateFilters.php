@@ -9,12 +9,8 @@ use App\Enum\FloorsQuantity;
 use App\Enum\RepairingType;
 use App\Enum\RoomsQuantity;
 use App\Models\Client;
-use App\Models\Contact;
-use App\Models\Estate;
 use App\Models\RealtorUser;
-use App\Scopes\EstateScope;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Gate;
 
 trait HasEstateFilters
 {
@@ -148,7 +144,6 @@ trait HasEstateFilters
         ],
             false,
             function ($value) {
-                $this->limitFilterToInternalEstates();
                 $this->crud->addClause('where', 'address_building', '=', $value);
             });
 
@@ -620,7 +615,6 @@ trait HasEstateFilters
             'label' => 'Վաճառող / Վարձատու',
         ],   false,
             function ($value) {
-                $this->limitFilterToInternalEstates();
                 $searchWithSpaces = str_replace(' ', '', $value);
 
                 $this->crud->addClause('where', function ($query) use ($value, $searchWithSpaces) {
@@ -641,7 +635,7 @@ trait HasEstateFilters
             'type' => 'select2',
             'label' => 'Հաճախորդ-պոտենցիալ գույքեր',
         ], function () {
-            return $this->estateClientFilterQuery()
+            return Client::query()
                 ->whereNotNull(['name_arm'])
                 ->select(['id', 'name_arm', 'last_name_arm', 'phone_mobile_1'])
                 ->get()
@@ -649,7 +643,7 @@ trait HasEstateFilters
                 ->toArray();
 
         }, function ($value) {
-            $client = $this->estateClientFilterQuery()->findOrFail($value);
+            $client = Client::findOrfail($value);
 
 
             if($client->estate_type_id) {
@@ -744,7 +738,7 @@ trait HasEstateFilters
             'label' => 'Գործակալ',
         ], function () {
 
-            return $this->estateProfessionalFilterQuery()->whereHas('contact', function ($query) {
+            return RealtorUser::whereHas('contact', function ($query) {
                 $query->where('contact_type_id', 3)
                     ->whereNotNull('name_arm');
             })
@@ -758,7 +752,6 @@ trait HasEstateFilters
 
 
         }, function ($value) {
-            $this->limitFilterToInternalEstates();
             $this->crud->addClause('where', 'agent_id', $value);
         });
 
@@ -767,7 +760,7 @@ trait HasEstateFilters
             'type' => 'select2',
             'label' => 'Հաճախոդ-հիշված գույքեր',
         ], function () {
-            return $this->estateClientFilterQuery()
+            return Client::query()
                 ->where('contact_type_id', 4)
                 ->whereNotNull(['name_arm'])
                 ->select(['id', 'name_arm', 'last_name_arm', 'phone_mobile_1'])
@@ -777,7 +770,7 @@ trait HasEstateFilters
                 ->pluck('fullContact', 'id')
                 ->toArray();
         }, function ($value) {
-            $client = $this->estateClientFilterQuery()->findOrFail($value);
+            $client = Client::findOrfail($value);
 
             $this->crud->addClause('where', 'area_total', '>=', $client->area_from);
 
@@ -829,7 +822,6 @@ trait HasEstateFilters
         ],
             false,
             function () {
-                $this->limitFilterToInternalEstates();
                 $this->crud->addClause('where', 'estate_status_id', '=', 6);
                 $this->crud->addClause('isReadyFromRent');
             });
@@ -843,11 +835,10 @@ trait HasEstateFilters
             'type' => 'select2',
             'label' => 'Ինֆորմացիայի աղբյուր',
         ], function () {
-            return $this->estateProfessionalFilterQuery()->whereHas('contact', function (Builder $query) {
+            return RealtorUser::whereHas('contact', function (Builder $query) {
                 $query->whereNotNull(['name_arm']);
             })->with('contact')->get()->pluck('contact.fullName', 'id')->toArray();
         }, function ($value) {
-            $this->limitFilterToInternalEstates();
             $this->crud->addClause('where', 'info_source_id', $value);
         });
 
@@ -895,7 +886,6 @@ trait HasEstateFilters
             'name' => 'ready_from_archive',
             'label' => 'Պատրաստ է վերակ. արխիվից'
         ], false, function () {
-            $this->limitFilterToInternalEstates();
             $currentDate = \Carbon\Carbon::now();
             $this->crud->addClause('whereDate', 'archive_till_date', '<=', $currentDate->toDateString());
             $this->crud->addClause('whereNotNull', 'archive_till_date');
@@ -908,11 +898,10 @@ trait HasEstateFilters
             'type' => 'select2',
             'label' => 'Տեղազննող Գործակալ',
         ], function () {
-            return $this->estateProfessionalFilterQuery()->whereHas('contact', function (Builder $query) {
+            return RealtorUser::whereHas('contact', function (Builder $query) {
                 $query->whereNotNull(['name_arm']);
             })->with('contact')->get()->pluck('contact.fullName', 'id')->toArray();
         }, function ($value) {
-            $this->limitFilterToInternalEstates();
             $this->crud->addClause('where', 'property_agent_id', $value);
         });
 
@@ -1028,43 +1017,4 @@ trait HasEstateFilters
 
     }
 
-    private function limitFilterToInternalEstates(): void
-    {
-        if (Gate::denies('browseBrokerCatalog', Estate::class)) {
-            return;
-        }
-
-        if (backpack_user()->organization_id !== null) {
-            $this->crud->addClause(fn (Builder $query) => $query->withGlobalScope(EstateScope::class, new EstateScope()));
-        } elseif (Gate::denies('viewInternal', Estate::class)) {
-            $this->crud->addClause(fn (Builder $query) => $query->withGlobalScope(
-                'noInternalEstates', fn (Builder $query) => $query->whereRaw('1 = 0')
-            ));
-        }
-    }
-
-    private function estateClientFilterQuery(): Builder
-    {
-        $query = Client::query();
-
-        if (backpack_user()?->organization_id !== null) {
-            $query->whereHas('contact');
-        } elseif (Gate::allows('browseBrokerCatalog', Estate::class) && Gate::denies('viewAll', Contact::class)) {
-            $query->whereRaw('1 = 0');
-        }
-
-        return $query;
-    }
-
-    private function estateProfessionalFilterQuery(): Builder
-    {
-        $query = RealtorUser::query();
-
-        if (backpack_user()?->organization_id === null
-            && Gate::allows('browseBrokerCatalog', Estate::class) && Gate::denies('viewInternal', Estate::class)) {
-            $query->whereRaw('1 = 0');
-        }
-
-        return $query;
-    }
 }

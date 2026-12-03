@@ -6,12 +6,10 @@
 
 namespace App\Models;
 
-use App\Scopes\EstateScope;
 use App\Traits\ApiMultiLanguage;
 use App\Traits\Models\LogsActivity;
 use Backpack\CRUD\app\Models\Traits\CrudTrait;
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -216,58 +214,11 @@ class Contact extends Model
 
     protected static function booted(): void
     {
-        static::addGlobalScope('organization', function (Builder $query) {
-            if (($organizationId = backpack_user()?->organization_id) !== null) {
-                $query->forOrganization((int) $organizationId);
-            }
-        });
-
         static::creating(function (Contact $contact) {
             if (Auth::check()) {
                 $contact->created_by = Auth::id();
             }
         });
-
-        static::updating(function (Contact $contact) {
-            if (backpack_user()?->organization_id !== null && $contact->isDirty('created_by')) {
-                $contact->created_by = $contact->getOriginal('created_by');
-            }
-        });
-    }
-
-    public function scopeForOrganization(Builder $query, int $organizationId): Builder
-    {
-        $linkedProfessional = fn (Builder $professional) => $professional->withoutGlobalScope('organization')
-            ->whereHas('user', fn (Builder $user) => $user->whereNotNull('organization_id'));
-        $ownedEstate = fn (Builder $estate) => $estate->withoutGlobalScope(EstateScope::class)
-            ->forOrganization($organizationId);
-        $otherEstate = fn (Builder $estate) => $estate->withoutGlobalScope(EstateScope::class)
-            ->whereNot(fn (Builder $query) => $query->forOrganization($organizationId));
-
-        // A linked login or creator takes precedence over legacy listing associations.
-        return $query->where(function (Builder $query) use ($organizationId, $linkedProfessional, $ownedEstate, $otherEstate) {
-            $query->whereHas('user', fn (Builder $professional) => $professional->withoutGlobalScope('organization')
-                ->whereHas('user', fn (Builder $user) => $user->where('organization_id', $organizationId)))
-                ->orWhere(function (Builder $query) use ($organizationId, $linkedProfessional, $ownedEstate, $otherEstate) {
-                    $query->whereDoesntHave('user', $linkedProfessional)
-                        ->where(function (Builder $query) use ($organizationId, $ownedEstate, $otherEstate) {
-                            $query->whereHas('createdBy', fn (Builder $user) => $user->where('organization_id', $organizationId))
-                                ->orWhere(function (Builder $legacy) use ($ownedEstate, $otherEstate) {
-                                    $legacy->whereDoesntHave('createdBy', fn (Builder $user) => $user->whereNotNull('organization_id'))
-                                        ->where(fn (Builder $query) => $query->whereHas('estates', $ownedEstate)
-                                            ->orWhereHas('buyerEstates', $ownedEstate))
-                                        ->whereDoesntHave('estates', $otherEstate)
-                                        ->whereDoesntHave('buyerEstates', $otherEstate);
-                                });
-                        });
-                });
-        });
-    }
-
-    public function belongsToOrganization(int $organizationId): bool
-    {
-        return static::withoutGlobalScope('organization')->whereKey($this->getKey())
-            ->forOrganization($organizationId)->exists();
     }
 
     public function createdBy(): HasOne

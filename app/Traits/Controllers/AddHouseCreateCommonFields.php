@@ -339,7 +339,7 @@ trait AddHouseCreateCommonFields
             'type' => "relationship",
             'ajax' => true,
             'minimum_input_length' => 0,
-            'attribute' => "contactFullName",
+            'attribute' => "name_arm",
             'label' => "Տեղազննող գործակալ",
             'tab' => 'Լրացուցիչ',
             'placeholder' => '-Ընտրել մեկը-',
