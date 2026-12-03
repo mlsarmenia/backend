@@ -83,6 +83,10 @@ class EstateCrudController extends CrudController
 
     protected function setupShowOperation()
     {
+        if ($this->setupBrokerCatalogPreview()) {
+            return;
+        }
+
         CRUD::setShowView('redg.estate.showTabs');
         $this->crud->addButton('line', 'download_estate_images', 'view', 'crud::buttons.download', 'end');
         Widget::add()->type('script')

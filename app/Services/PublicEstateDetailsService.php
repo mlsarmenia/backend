@@ -94,6 +94,25 @@ class PublicEstateDetailsService
         'exchange' => 'can_be_exchanged',
     ];
 
+    public function viewData(Estate $estate): array
+    {
+        $estate->load([
+            'ceiling_height_type',
+            'contract_type',
+            'estate_type',
+            'location_community',
+            'location_province',
+            'location_street',
+            'estateDocuments' => fn ($query) => $query->where('is_public', true),
+        ]);
+
+        return [
+            'amenities' => $this->amenities($estate),
+            'buildingDetails' => $this->buildingDetails($estate),
+            'estate' => $estate,
+        ];
+    }
+
     /** @return array<int, array{label: string, value: string}> */
     public function buildingDetails(Estate $estate): array
     {

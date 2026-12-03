@@ -8,6 +8,7 @@ use App\Models\User;
 use Backpack\CRUD\app\Library\CrudPanel\CrudPanelFacade as CRUD;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 trait AddEstateListColumns
 {
@@ -15,6 +16,9 @@ trait AddEstateListColumns
 
     private function addListColumns()  {
 
+        if (Gate::allows('browseBrokerCatalog', Estate::class)) {
+            $this->crud->with('brokerCatalogPhoto');
+        }
 
 //        CRUD::addColumn([
 //            'name' => 'id',
@@ -74,7 +78,7 @@ trait AddEstateListColumns
                     $statusIcon .= '<i class="las la-file-export" style="font-size: 24px; color: #fd9002" title="Ձևակերպված է որպես հայտ"></i>';
                 }
 
-                if($entry->archive_till_date != null && $entry->estate_status_id === 8) {
+                if($entry->archive_till_date != null && $entry->estate_status_id === 8 && Gate::allows('viewInternal', $entry)) {
                     $archiveDate = Carbon::parse($entry->archive_till_date);;
                     $currentDate = Carbon::now();
                     if ($currentDate->greaterThanOrEqualTo($archiveDate)) {
@@ -82,7 +86,7 @@ trait AddEstateListColumns
                     }
                 }
 
-                if($entry->readyFromRent()  && $entry->estate_status_id === 6) {
+                if($entry->estate_status_id === 6 && Gate::allows('viewInternal', $entry) && $entry->readyFromRent()) {
                     $archiveDate = Carbon::parse($entry->archive_till_date);
                     $currentDate = Carbon::now();
                     if ($currentDate->greaterThanOrEqualTo($archiveDate)) {
@@ -118,6 +122,8 @@ trait AddEstateListColumns
             'type' => "text",
             'label' => "Հասցե",
             'limit' => 500,
+            'value' => fn (Estate $estate) => Gate::allows('viewInternal', $estate)
+                ? $estate->full_address : $estate->public_full_address,
         ]);
 
         CRUD::addColumn([
@@ -136,6 +142,7 @@ trait AddEstateListColumns
             'label' => trans('estate.refund'),
             'default' => '-',
             'orderable' => false,
+            'value' => fn (Estate $estate) => Gate::allows('viewInternal', $estate) ? $estate->refund_display : null,
         ]);
 
         CRUD::addColumn([
@@ -171,6 +178,9 @@ trait AddEstateListColumns
             'type' => 'image',
             'prefix' => '/estate/photos/',
             'disk' => 'S3Public',
+            'value' => fn (Estate $estate) => Gate::allows('viewInternal', $estate)
+                ? (string) $estate->main_image_file_path
+                : ($estate->brokerCatalogPhoto ? $estate->id.'/'.$estate->brokerCatalogPhoto->path : ''),
             'height' => '70px',
             'width' => '90px',
         ]);
