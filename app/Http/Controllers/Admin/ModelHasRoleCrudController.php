@@ -26,7 +26,6 @@ class ModelHasRoleCrudController extends CrudController
      */
     public function setup()
     {
-        abort_unless(backpack_user()?->organization_id === null && backpack_user()?->can('Edit User'), 403);
         CRUD::setModel(\App\Models\ModelHasRole::class);
         CRUD::setRoute(config('backpack.base.route_prefix') . '/model-has-role');
         CRUD::setEntityNameStrings('model has role', 'model has roles');

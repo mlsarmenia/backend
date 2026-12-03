@@ -2,7 +2,6 @@
 
 namespace App\Policies;
 
-use App\Models\Organization;
 use App\Models\User;
 
 class OrganizationPolicy
@@ -10,10 +9,9 @@ class OrganizationPolicy
     /**
      * Determine whether the user can view the model.
      */
-    public function view(User $user, ?Organization $organization = null): bool
+    public function view(User $user): bool
     {
-        return $user->can('View Organization') && ($organization === null || $user->organization_id === null
-            || (int) $organization->getKey() === (int) $user->organization_id);
+        return $user->can('View Organization');
     }
 
     /**
@@ -21,7 +19,7 @@ class OrganizationPolicy
      */
     public function create(User $user): bool
     {
-        return $user->organization_id === null && $user->can('Create Organization');
+        return $user->can('Create Organization');
     }
 
     /**
@@ -29,7 +27,7 @@ class OrganizationPolicy
      */
     public function update(User $user): bool
     {
-        return $user->organization_id === null && $user->can('Edit Organization');
+        return $user->can('Edit Organization');
     }
 
     /**
@@ -37,6 +35,6 @@ class OrganizationPolicy
      */
     public function delete(User $user): bool
     {
-        return $user->organization_id === null && $user->can('Delete Organization');
+        return $user->can('Delete Organization');
     }
 }

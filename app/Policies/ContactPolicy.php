@@ -12,22 +12,19 @@ class ContactPolicy
     /**
      * Determine whether the user can view the model.
      */
-    public function view(User $user, ?Contact $contact = null): bool
+    public function view(User $user): bool
     {
-        return ($user->organization_id !== null || $user->can('View Contact'))
-            && ($contact === null || $user->organization_id === null
-                || $contact->belongsToOrganization((int) $user->organization_id));
+        return $user->organization || $user->can('View Contact');
     }
 
     public function viewAll(User $user): bool
     {
-        return $user->organization_id === null && $user->can('View Contact');
+        return $user->can('View Contact');
     }
 
     public function viewFromOrganization(User $user): bool
     {
-        return $user->organization_id !== null
-            && ($user->is_organization_admin || $user->can('View Contact'));
+        return $user->is_organization_admin;
     }
 
     public function viewOwn(User $user): bool
@@ -74,28 +71,20 @@ class ContactPolicy
      */
     public function update(User $user, Contact $contact): bool
     {
-        if ($user->organization_id !== null) {
-            if (!$contact->belongsToOrganization((int) $user->organization_id)) {
-                return false;
-            }
-
+        if ($user->organization) {
             if ($contact->created_by === $user->id) {
                 return true;
             }
         }
 
-        return $user->can('Edit Contact') || ($user->organization_id !== null && $user->is_organization_admin);
+        return $user->can('Edit Contact') || $user->is_organization_admin;
     }
 
     /**
      * Determine whether the user can delete the model.
      */
-    public function delete(User $user, ?Contact $contact = null): bool
+    public function delete(User $user): bool
     {
-        if ($user->organization_id !== null && (!$contact || !$contact->belongsToOrganization((int) $user->organization_id))) {
-            return false;
-        }
-
-        return $user->can('Delete Contact') || ($user->organization_id !== null && $user->is_organization_admin);
+        return $user->can('Delete Contact') || $user->is_organization_admin;
     }
 }

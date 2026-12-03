@@ -34,7 +34,6 @@ class RedActivityLogController extends ActivityLogCrudController
      */
     public function setup()
     {
-        abort_unless(backpack_user()?->organization_id === null && backpack_user()?->can('View Activity'), 403);
         CRUD::setModel(ActivityLog::class);
         CRUD::setRoute(config('backpack.base.route_prefix').'/activity-log');
 //        CRUD::setEntityNameStrings(__('backpack.activity-log::activity_log.activity_log'), __('backpack.activity-log::activity_log.activity_logs'));

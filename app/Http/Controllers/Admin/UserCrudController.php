@@ -32,10 +32,6 @@ class UserCrudController extends CrudController
         $this->crud->setEntityNameStrings(trans('backpack::permissionmanager.user'), trans('backpack::permissionmanager.users'));
         $this->crud->setRoute(backpack_url('user'));
         $this->setAccessUsingPermissions(User::class);
-
-        if (($organizationId = backpack_user()?->organization_id) !== null) {
-            $this->crud->addBaseClause('where', 'organization_id', $organizationId);
-        }
     }
 
     public function setupListOperation()

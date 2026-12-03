@@ -9,15 +9,22 @@ trait AuthorizesForDetailedEstateInfo
 {
     private function canViewDetailedInfo(User $user, Estate $estate): bool
     {
-        if ($user->organization_id !== null && !$estate->belongsToOrganization((int) $user->organization_id)) {
-            return false;
-        }
-
         if ($user->can('View Estate')) {
             return true;
         }
 
-        return ($user->organization_id !== null && $user->is_organization_admin)
-            || ($estate->agent_id !== null && (int) $estate->agent_id === (int) $user->realtor_user_id);
+        if ($estate->agent_id) {
+            $agentUser = $estate->agent->user;
+
+            if ($estate->agent_id === $user->realtor_user_id) {
+                return true;
+            }
+
+            if ($user->is_organization_admin && $agentUser && $agentUser->organization_id === $user->organization_id) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

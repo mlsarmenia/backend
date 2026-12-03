@@ -23,7 +23,8 @@ class SellerCrudController extends CrudController
 {
     use \Backpack\CRUD\app\Http\Controllers\Operations\ListOperation;
     use \Backpack\CRUD\app\Http\Controllers\Operations\CreateOperation;
-    use Traits\AuthorizesCrudRecordWrites;
+    use \Backpack\CRUD\app\Http\Controllers\Operations\UpdateOperation;
+    use \Backpack\CRUD\app\Http\Controllers\Operations\DeleteOperation;
     use \Backpack\CRUD\app\Http\Controllers\Operations\ShowOperation;
     use \Backpack\CRUD\app\Http\Controllers\Operations\InlineCreateOperation;
     use AuthorizesRequests;
@@ -134,6 +135,10 @@ class SellerCrudController extends CrudController
      */
     protected function setupUpdateOperation()
     {
+        if (Gate::allows('update', $this->crud->getCurrentEntry())) {
+            $this->crud->allowAccess('update');
+        }
+
         $this->setupCreateOperation();
     }
 }

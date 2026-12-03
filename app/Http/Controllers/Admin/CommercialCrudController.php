@@ -35,8 +35,8 @@ class CommercialCrudController extends CrudController
 {
     use \Backpack\CRUD\app\Http\Controllers\Operations\ListOperation;
     use \Backpack\CRUD\app\Http\Controllers\Operations\CreateOperation;
-    use Traits\AuthorizesCrudRecordWrites;
-    use Traits\SetsEstateCrudPermissions;
+    use \Backpack\CRUD\app\Http\Controllers\Operations\UpdateOperation;
+    use \Backpack\CRUD\app\Http\Controllers\Operations\DeleteOperation;
     use \Backpack\CRUD\app\Http\Controllers\Operations\ShowOperation;
     use RedDropZoneOperation;
     use FetchOperation;
@@ -58,11 +58,11 @@ class CommercialCrudController extends CrudController
         CRUD::setModel(Estate::class);
         CRUD::setRoute(config('backpack.base.route_prefix') . '/commercial');
         CRUD::setEntityNameStrings('estate', 'Կոմերցիոն');
-        $this->setEstateCrudPermissions();
     }
 
     protected function setupShowOperation()
     {
+        $this->authorize('create', Estate::class);
         CRUD::setShowView('redg.estate.show');
         Widget::add()->type('script')
             ->content('https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.js')

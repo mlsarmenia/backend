@@ -4,13 +4,11 @@ namespace App\Http\Requests;
 
 use App\Enum\ContractType;
 use App\Http\Requests\Concerns\ValidatesEstateNumericFields;
-use App\Http\Requests\Concerns\ValidatesEstateOrganization;
 use Illuminate\Foundation\Http\FormRequest;
 
 class CommercialRequest extends FormRequest
 {
     use ValidatesEstateNumericFields;
-    use ValidatesEstateOrganization;
 
     /**
      * Determine if the user is authorized to make this request.
