@@ -11,7 +11,7 @@ class RolePolicy
      */
     public function view(User $user): bool
     {
-        return $user->can('View User');
+        return $user->organization_id === null && $user->can('View User');
     }
 
     /**
@@ -19,7 +19,7 @@ class RolePolicy
      */
     public function create(User $user): bool
     {
-        return $user->can('Create User');
+        return $user->organization_id === null && $user->can('Create User');
     }
 
     /**
@@ -27,7 +27,7 @@ class RolePolicy
      */
     public function update(User $user): bool
     {
-        return $user->can('Edit User');
+        return $user->organization_id === null && $user->can('Edit User');
     }
 
     /**
@@ -35,6 +35,6 @@ class RolePolicy
      */
     public function delete(User $user): bool
     {
-        return $user->can('Delete User');
+        return $user->organization_id === null && $user->can('Delete User');
     }
 }

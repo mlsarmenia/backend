@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Contact;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ProfessionalRequest extends FormRequest
@@ -24,10 +25,20 @@ class ProfessionalRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
              'professions' => 'required',
             'inner_roles' => 'required_if:professions,-3,-2,-1',
         ];
+
+        if (backpack_user()?->organization_id !== null) {
+            $rules['contact'] = ['bail', 'nullable', 'integer', function ($attribute, $value, $fail) {
+                if (!Contact::query()->whereKey($value)->exists()) {
+                    $fail('Ընտրված գրառումը ձեր կազմակերպությանը չի պատկանում։');
+                }
+            }];
+        }
+
+        return $rules;
     }
 
     /**

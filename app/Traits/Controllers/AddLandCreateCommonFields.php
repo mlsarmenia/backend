@@ -290,7 +290,7 @@ trait AddLandCreateCommonFields
             'type' => "relationship",
             'ajax' => true,
             'minimum_input_length' => 0,
-            'attribute' => "name_arm",
+            'attribute' => "contactFullName",
             'label' => "Տեղազննող գործակալ",
             'tab' => 'Լրացուցիչ',
             'placeholder' => '-Ընտրել մեկը-',

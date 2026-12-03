@@ -33,6 +33,10 @@ class OrganizationCrudController extends CrudController
         CRUD::setRoute(config('backpack.base.route_prefix') . '/organization');
         CRUD::setEntityNameStrings('Կազմակերպություն', 'Կազմակերպություններ');
         $this->setAccessUsingPermissions(Organization::class);
+
+        if (($organizationId = backpack_user()?->organization_id) !== null) {
+            $this->crud->addBaseClause('whereKey', $organizationId);
+        }
     }
 
     /**

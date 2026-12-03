@@ -6,6 +6,7 @@ use App\Models\Estate;
 use App\Models\EstateDocument;
 use App\Services\FileService;
 use Backpack\CRUD\app\Library\CrudPanel\CrudPanelFacade as CRUD;
+use Illuminate\Support\Facades\Gate;
 
 trait CloneEstate
 {
@@ -13,6 +14,8 @@ trait CloneEstate
     {
         $contract_type = request()->contract_type;
         $currentEntry = $this->crud->model->findOrFail($id);
+        Gate::authorize('view', $currentEntry);
+        Gate::authorize('create', Estate::class);
 
         if($currentEntry->contract_type_id === 1 || $currentEntry->contract_type_id === 3) {
             $checkClone =  $this->crud->model->where([

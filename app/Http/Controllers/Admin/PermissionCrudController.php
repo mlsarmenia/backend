@@ -29,6 +29,7 @@ class PermissionCrudController extends CrudController
      */
     public function setup()
     {
+        abort_unless(backpack_user()?->organization_id === null && backpack_user()?->can('Edit User'), 403);
         CRUD::setModel(\App\Models\Permission::class);
         CRUD::setRoute(config('backpack.base.route_prefix') . '/permission');
         CRUD::setEntityNameStrings('permission', 'permissions');

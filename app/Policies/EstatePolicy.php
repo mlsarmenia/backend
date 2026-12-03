@@ -10,9 +10,11 @@ class EstatePolicy
     /**
      * Determine whether the user can view the model.
      */
-    public function view(User $user): bool
+    public function view(User $user, ?Estate $estate = null): bool
     {
-        return $user->organization || $user->can('View Estate');
+        return ($user->organization_id !== null || $user->can('View Estate'))
+            && ($estate === null || $user->organization_id === null
+                || $estate->belongsToOrganization((int) $user->organization_id));
     }
 
     /**
@@ -20,7 +22,7 @@ class EstatePolicy
      */
     public function create(User $user): bool
     {
-        return $user->is_organization_admin || $user->can('Create Estate');
+        return ($user->organization_id !== null && $user->is_organization_admin) || $user->can('Create Estate');
     }
 
     /**
@@ -28,15 +30,11 @@ class EstatePolicy
      */
     public function update(User $user, Estate $estate): bool
     {
-        if ($user->is_organization_admin && $estate->agent) {
-            $agentUser = $estate->agent->user;
-
-            if ($agentUser && $agentUser->organization_id === $user->organization_id) {
-                return true;
-            }
+        if ($user->organization_id !== null && !$estate->belongsToOrganization((int) $user->organization_id)) {
+            return false;
         }
 
-        return $user->can('Edit Estate');
+        return ($user->organization_id !== null && $user->is_organization_admin) || $user->can('Edit Estate');
     }
 
     /**
@@ -44,14 +42,10 @@ class EstatePolicy
      */
     public function delete(User $user, Estate $estate): bool
     {
-        if ($user->is_organization_admin && $estate->agent) {
-            $agentUser = $estate->agent->user;
-
-            if ($agentUser && $agentUser->organization_id === $user->organization_id) {
-                return true;
-            }
+        if ($user->organization_id !== null && !$estate->belongsToOrganization((int) $user->organization_id)) {
+            return false;
         }
 
-        return $user->can('Delete Estate');
+        return ($user->organization_id !== null && $user->is_organization_admin) || $user->can('Delete Estate');
     }
 }

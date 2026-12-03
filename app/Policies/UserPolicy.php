@@ -9,9 +9,10 @@ class UserPolicy
     /**
      * Determine whether the user can view the model.
      */
-    public function view(User $user): bool
+    public function view(User $user, ?User $account = null): bool
     {
-        return $user->can('View User');
+        return $user->can('View User') && ($account === null || $user->organization_id === null
+            || ($account->organization_id !== null && (int) $account->organization_id === (int) $user->organization_id));
     }
 
     /**
@@ -19,7 +20,7 @@ class UserPolicy
      */
     public function create(User $user): bool
     {
-        return $user->can('Create User');
+        return $user->organization_id === null && $user->can('Create User');
     }
 
     /**
@@ -27,7 +28,7 @@ class UserPolicy
      */
     public function update(User $user): bool
     {
-        return $user->can('Edit User');
+        return $user->organization_id === null && $user->can('Edit User');
     }
 
     /**
@@ -35,6 +36,6 @@ class UserPolicy
      */
     public function delete(User $user): bool
     {
-        return $user->can('Delete User');
+        return $user->organization_id === null && $user->can('Delete User');
     }
 }

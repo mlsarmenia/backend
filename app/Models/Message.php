@@ -6,8 +6,10 @@
 
 namespace App\Models;
 
+use App\Scopes\EstateScope;
 use Backpack\CRUD\app\Models\Traits\CrudTrait;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -36,6 +38,35 @@ use Illuminate\Database\Eloquent\Model;
 class Message extends Model
 {
     use CrudTrait;
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope('organization', function (Builder $query) {
+            if (($organizationId = backpack_user()?->organization_id) !== null) {
+                $query->forOrganization((int) $organizationId);
+            }
+        });
+    }
+
+    public function scopeForOrganization(Builder $query, int $organizationId): Builder
+    {
+        return $query->where(function (Builder $query) use ($organizationId) {
+            $query->whereHas('estate', fn (Builder $estate) => $estate->withoutGlobalScope(EstateScope::class)
+                ->forOrganization($organizationId))
+                ->orWhere(function (Builder $withoutEstate) use ($organizationId) {
+                    $withoutEstate->whereNull('estate_id')
+                        ->whereHas('recipient', fn (Builder $recipient) => $recipient->withoutGlobalScope('organization')
+                            ->forOrganization($organizationId));
+                });
+        });
+    }
+
+    public function belongsToOrganization(int $organizationId): bool
+    {
+        return static::withoutGlobalScope('organization')->whereKey($this->getKey())
+            ->forOrganization($organizationId)->exists();
+    }
+
 	protected $table = 'message';
 
 	public $timestamps = false;

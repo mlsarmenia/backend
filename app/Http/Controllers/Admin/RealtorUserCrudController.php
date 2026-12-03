@@ -26,6 +26,7 @@ class RealtorUserCrudController extends CrudController
      */
     public function setup()
     {
+        abort_unless(backpack_user()?->organization_id === null && backpack_user()?->can('Edit Professional'), 403);
         CRUD::setModel(\App\Models\RealtorUser::class);
         CRUD::setRoute(config('backpack.base.route_prefix') . '/realtor-user');
         CRUD::setEntityNameStrings('realtor user', 'realtor users');

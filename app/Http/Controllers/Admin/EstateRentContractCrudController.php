@@ -30,6 +30,7 @@ class EstateRentContractCrudController extends CrudController
      */
     public function setup()
     {
+        abort_unless(backpack_user()?->organization_id === null, 403);
         CRUD::setModel(\App\Models\EstateRentContract::class);
         CRUD::setRoute(config('backpack.base.route_prefix') . '/estate-rent-contract');
         CRUD::setEntityNameStrings('Վարձակալություն', 'estate rent contracts');

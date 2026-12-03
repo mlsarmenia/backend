@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Models\RealtorUser;
 use App\Models\User;
 
 class RealtorUserPolicy
@@ -9,9 +10,11 @@ class RealtorUserPolicy
     /**
      * Determine whether the user can view the model.
      */
-    public function view(User $user): bool
+    public function view(User $user, ?RealtorUser $professional = null): bool
     {
-        return $user->can('View Professional');
+        return $user->can('View Professional')
+            && ($professional === null || $user->organization_id === null
+                || $professional->belongsToOrganization((int) $user->organization_id));
     }
 
     /**
@@ -25,16 +28,20 @@ class RealtorUserPolicy
     /**
      * Determine whether the user can update the model.
      */
-    public function update(User $user): bool
+    public function update(User $user, ?RealtorUser $professional = null): bool
     {
-        return $user->can('Edit Professional');
+        return $user->can('Edit Professional')
+            && ($professional === null || $user->organization_id === null
+                || $professional->belongsToOrganization((int) $user->organization_id));
     }
 
     /**
      * Determine whether the user can delete the model.
      */
-    public function delete(User $user): bool
+    public function delete(User $user, ?RealtorUser $professional = null): bool
     {
-        return $user->can('Delete Professional');
+        return $user->can('Delete Professional')
+            && ($professional === null || $user->organization_id === null
+                || $professional->belongsToOrganization((int) $user->organization_id));
     }
 }
