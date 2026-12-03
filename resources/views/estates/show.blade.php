@@ -10,12 +10,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="{{ $metaDescription }}">
-    @isset($brokerBackUrl)
-        <meta name="robots" content="noindex,nofollow">
-    @else
-        <meta name="robots" content="index,follow">
-        <link rel="canonical" href="{{ route('estates.show', ['estate' => $estate->id]) }}">
-    @endisset
+    <meta name="robots" content="index,follow">
+    <link rel="canonical" href="{{ route('estates.show', ['estate' => $estate->id]) }}">
     <link rel="stylesheet" href="{{ asset('packages/bootstrap-iconpicker/icon-fonts/font-awesome-4.7.0/css/font-awesome.min.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/public-estate.css') }}?v={{ filemtime(public_path('assets/css/public-estate.css')) }}">
     <title>{{ $title }}</title>
@@ -23,11 +19,7 @@
 <body>
     <header class="site-header">
         <div class="site-header__inner">
-            @isset($brokerBackUrl)
-                <a class="brand" href="{{ $brokerBackUrl }}">Վերադառնալ գույքերի ցանկին</a>
-            @else
-                <span class="brand">MLS Armenia</span>
-            @endisset
+            <span class="brand">MLS Armenia</span>
         </div>
     </header>
 

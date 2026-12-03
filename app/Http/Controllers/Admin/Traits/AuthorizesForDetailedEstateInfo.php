@@ -4,13 +4,12 @@ namespace App\Http\Controllers\Admin\Traits;
 
 use App\Models\Estate;
 use App\Models\User;
-use Illuminate\Support\Facades\Gate;
 
 trait AuthorizesForDetailedEstateInfo
 {
     private function canViewDetailedInfo(User $user, Estate $estate): bool
     {
-        if (Gate::forUser($user)->denies('viewInternal', $estate)) {
+        if ($user->organization_id !== null && !$estate->belongsToOrganization((int) $user->organization_id)) {
             return false;
         }
 

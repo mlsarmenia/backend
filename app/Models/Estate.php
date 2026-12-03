@@ -995,12 +995,6 @@ class Estate extends Model
         return $this->hasMany(EstateDocument::class)->orderBy('position');
     }
 
-    public function brokerCatalogPhoto()
-    {
-        return $this->hasOne(EstateDocument::class)
-            ->ofMany(['id' => 'min'], fn (Builder $query) => $query->where('is_public', true));
-    }
-
 
     public function entrance_door_position()
     {

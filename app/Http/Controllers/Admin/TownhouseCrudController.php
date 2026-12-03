@@ -66,10 +66,6 @@ class TownhouseCrudController extends CrudController
 
     protected function setupShowOperation()
     {
-        if ($this->setupBrokerCatalogPreview()) {
-            return;
-        }
-
         CRUD::setShowView('redg.estate.show');
         Widget::add()->type('script')
             ->content('https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.js')

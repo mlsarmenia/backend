@@ -12,21 +12,9 @@ class EstatePolicy
      */
     public function view(User $user, ?Estate $estate = null): bool
     {
-        return $this->browseBrokerCatalog($user) || $this->viewInternal($user, $estate);
-    }
-
-    public function browseBrokerCatalog(User $user): bool
-    {
-        return (bool) $user->is_organization_admin;
-    }
-
-    public function viewInternal(User $user, ?Estate $estate = null): bool
-    {
-        if ($user->organization_id === null) {
-            return $user->can('View Estate');
-        }
-
-        return $estate === null || $estate->belongsToOrganization((int) $user->organization_id);
+        return ($user->organization_id !== null || $user->can('View Estate'))
+            && ($estate === null || $user->organization_id === null
+                || $estate->belongsToOrganization((int) $user->organization_id));
     }
 
     /**
