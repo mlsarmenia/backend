@@ -32,6 +32,6 @@ jobs:
         env:
           CLOUDWAYS_DEPLOY_SSH_KEY: ${{ secrets.CLOUDWAYS_DEPLOY_SSH_KEY }}
           CLOUDWAYS_SSH_USER: ${{ vars.CLOUDWAYS_SSH_USER }}
-          CLOUDWAYS_SSH_HOST: 46.101.228.150
+          CLOUDWAYS_SSH_HOST: 206.81.31.146
           PRODUCTION_URL: https://mlsapp.am
         run: bash scripts/cloudways-deploy.sh
