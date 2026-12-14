@@ -27,6 +27,20 @@ Create a `production` environment with:
 Limit the environment to the `master` branch. Never commit passwords or private
 SSH keys.
 
+### Before switching to a restored Cloudways server
+
+Do not merge a host change until the new server is ready; merging it triggers
+production deployment. Update the server IP in the workflow and replace the
+entry in `.github/cloudways_known_hosts` with the new server's public SSH host
+key, verified through an authenticated Cloudways console or Cloudways support.
+Keep strict host-key verification enabled.
+
+Verify that the production SSH username and restricted deployment key still
+match the restored server, the server can fetch this repository using its
+read-only key, and the installed deployment command points at the restored
+application's `public_html` directory. The HTTPS health check alone does not
+verify any of these SSH settings.
+
 ## Server command
 
 The deployment key is restricted in Cloudways'
